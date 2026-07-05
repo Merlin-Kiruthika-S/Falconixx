@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Calendar — Falconix{% endblock %}
+{% block nav_calendar %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Study Calendar</h1>
+    <p class="page-sub">Track and mark your completed study sessions</p>
+  </div>
+  <button class="btn-primary" onclick="openLogModal()">
+    <i class="fa-solid fa-plus"></i> Log Session
+  </button>
+</div>
+
+<div class="card calendar-card">
+  <div class="cal-nav">
+    <button class="btn-ghost icon-btn" onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+    <h2 id="calMonthYear">—</h2>
+    <button class="btn-ghost icon-btn" onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+  <div class="cal-weekdays">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div>
+    <div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<div class="card" id="sessionDetail" style="display:none">
+  <div class="card-header">
+    <h3 id="detailDate">Sessions</h3>
+    <button class="btn-ghost icon-btn" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div id="detailList"></div>
+</div>
+
+<div class="modal-overlay" id="logModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Log Study Session</h3>
+      <button class="modal-close" onclick="closeLogModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label>Subject</label>
+      <select id="logSubject" class="form-input"><option value="">Select subject...</option></select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="logDate" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>Duration (minutes)</label>
+        <input type="number" id="logDuration" class="form-input" placeholder="e.g. 60" min="5" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeLogModal()">Cancel</button>
+      <button class="btn-primary" onclick="logSession()">Log Session</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

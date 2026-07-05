@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+{% block title %}Falconix — Register{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+
+  <div class="auth-left">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+
+    <div class="auth-brand">
+      <div class="auth-brand-logo">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Falconix" class="auth-brand-icon" />
+        <h1 class="auth-brand-name">Falconix</h1>
+      </div>
+      <p class="auth-brand-tagline">Begin your journey to academic excellence</p>
+    </div>
+
+    <div class="auth-features">
+      <div class="feature-item"><i class="fa-solid fa-rocket"></i><span>Smart adaptive scheduling</span></div>
+      <div class="feature-item"><i class="fa-solid fa-fire"></i><span>Focus score tracking</span></div>
+      <div class="feature-item"><i class="fa-solid fa-graduation-cap"></i><span>AI academic mentorship</span></div>
+      <div class="feature-item"><i class="fa-solid fa-clock"></i><span>Study timer and logging</span></div>
+      <div class="feature-item"><i class="fa-solid fa-trophy"></i><span>Performance analytics</span></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-sub">Join thousands of students studying smarter</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" class="form-input" placeholder="Jane Smith" />
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="regSemester" class="form-input">
+            {% for i in range(1, 9) %}
+            <option value="{{ i }}">Semester {{ i }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" id="regEmail" class="form-input" placeholder="you@university.edu" />
+      </div>
+
+      <div class="form-group">
+        <label>College / University</label>
+        <input type="text" id="regCollege" class="form-input" placeholder="State University" />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPassword" class="form-input" placeholder="Min. 6 characters" />
+      </div>
+
+      <button class="btn-primary full-width" id="registerBtn">
+        <i class="fa-solid fa-user-plus"></i> Create Account
+      </button>
+
+      <p class="auth-switch" style="margin-top:1.2rem">
+        Already have an account? <a href="/">Sign in →</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.getElementById('registerBtn').addEventListener('click', async function() {
+  var name     = document.getElementById('regName').value.trim();
+  var email    = document.getElementById('regEmail').value.trim();
+  var password = document.getElementById('regPassword').value;
+  var college  = document.getElementById('regCollege').value.trim();
+  var semester = document.getElementById('regSemester').value;
+
+  if (!name || !email || !password) { alert('Please fill in all required fields'); return; }
+  if (password.length < 6) { alert('Password must be at least 6 characters'); return; }
+
+  this.textContent = 'Creating...';
+  this.disabled = true;
+
+  try {
+    var res  = await fetch('/register', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ name: name, email: email, password: password, college: college, semester: semester })
+    });
+    var data = await res.json();
+    if (data.success) {
+      alert('Account created successfully! Please sign in.');
+      window.location.href = '/';
+    } else {
+      alert(data.message || 'Registration failed');
+      this.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+      this.disabled = false;
+    }
+  } catch(e) {
+    alert('Connection error. Please try again.');
+    this.innerHTML = '<i class="fa-solid fa-user-plus"></i> Create Account';
+    this.disabled = false;
+  }
+});
+</script>
+{% endblock %}

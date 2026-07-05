@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Falconix{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if show_sidebar is not defined or show_sidebar != false %}
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-logo">
+    <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Falconix" class="sidebar-logo-img" />
+    <span class="sidebar-brand-text">Falconix</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="/dashboard" class="nav-item {% block nav_dashboard %}{% endblock %}">
+      <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+    </a>
+    <a href="/schedule" class="nav-item {% block nav_schedule %}{% endblock %}">
+      <i class="fa-solid fa-calendar-days"></i><span>Schedule</span>
+    </a>
+    <a href="/calendar" class="nav-item {% block nav_calendar %}{% endblock %}">
+      <i class="fa-solid fa-calendar-check"></i><span>Calendar</span>
+    </a>
+    <a href="/analytics" class="nav-item {% block nav_analytics %}{% endblock %}">
+      <i class="fa-solid fa-chart-line"></i><span>Analytics</span>
+    </a>
+    <a href="/mentor" class="nav-item {% block nav_mentor %}{% endblock %}">
+      <i class="fa-solid fa-robot"></i><span>AI Mentor</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar">
+        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="eagle" class="avatar-eagle" />
+      </div>
+      <span class="user-name-small">{{ user_name or 'Student' }}</span>
+    </div>
+    <a href="/logout" class="logout-btn" title="Logout">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </a>
+  </div>
+
+</aside>
+
+<button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+  <i class="fa-solid fa-bars"></i>
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+{% endif %}
+
+<main class="main-content {% if show_sidebar is defined and show_sidebar == false %}full-width{% endif %}" id="mainContent">
+  {% block content %}{% endblock %}
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+<script src="{{ url_for('static', filename='js/base.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

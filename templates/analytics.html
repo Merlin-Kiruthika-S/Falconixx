@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Falconix{% endblock %}
+{% block nav_analytics %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Analytics</h1>
+    <p class="page-sub">Deep dive into your academic performance</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon blue"><i class="fa-solid fa-crosshairs"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="aFocusScore">—</div><div class="kpi-label">Focus Score</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon silver"><i class="fa-solid fa-percent"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="aAvgPerf">—</div><div class="kpi-label">Avg Performance</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon teal"><i class="fa-solid fa-clock"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="aTotalHours">—</div><div class="kpi-label">Total Study Hours</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon blue"><i class="fa-solid fa-trophy"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="aTopSubject">—</div><div class="kpi-label">Top Subject</div></div>
+  </div>
+</div>
+
+<div class="analytics-grid">
+  <div class="card chart-card">
+    <div class="card-header"><h3>Subject Performance</h3></div>
+    <div id="perfChart" class="bar-chart-container"></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3>Improvement Targets</h3>
+      <span class="badge" id="weakBadge">—</span>
+    </div>
+    <div id="improvementList"><div class="empty-state"><p>Loading...</p></div></div>
+  </div>
+  <div class="card chart-card wide">
+    <div class="card-header"><h3>Weekly Study Hours</h3></div>
+    <div id="weeklyChart" class="bar-chart-container"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

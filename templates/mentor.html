@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}AI Mentor — Falconix{% endblock %}
+{% block nav_mentor %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">AI Mentor</h1>
+    <p class="page-sub">Solves math · Writes code · Builds your timetable · Answers anything</p>
+  </div>
+  <button class="btn-ghost" id="clearBtn">
+    <i class="fa-solid fa-broom"></i> Clear
+  </button>
+</div>
+
+<div class="suggestion-pills" id="suggestionPills">
+  <button class="pill" data-msg="Solve: 2x + 8 = 24">🧮 Solve 2x+8=24</button>
+  <button class="pill" data-msg="Write a Python program to find fibonacci series">🐍 Python Fibonacci</button>
+  <button class="pill" data-msg="Write a Java program for bubble sort">☕ Java Bubble Sort</button>
+  <button class="pill" data-msg="Generate my personalized study timetable">📅 My Timetable</button>
+  <button class="pill" data-msg="What are important topics I should study?">🎯 Important Topics</button>
+  <button class="pill" data-msg="How can I improve my weak subjects?">📈 Improve Marks</button>
+  <button class="pill" data-msg="Explain recursion with an example">📚 Explain Recursion</button>
+  <button class="pill" data-msg="Give me a motivational boost">💪 Motivate Me</button>
+</div>
+
+<div class="chat-container" id="chatContainer">
+  <div class="chat-msg assistant">
+    <div class="msg-avatar">
+      <img src="{{ url_for('static', filename='images/logo.jpeg') }}"
+           alt="AI" class="avatar-chat-eagle" />
+    </div>
+    <div class="msg-bubble">
+      <strong>Falconix AI Mentor</strong>
+      <p>Hello! I am your AI academic mentor. Here is what I can do for you:
+
+🧮 Solve math problems step by step (algebra, calculus, trigonometry)
+💻 Write code in Python, Java, C++, JavaScript, SQL and any language
+📅 Generate your personalised study timetable based on your marks
+📚 Explain any concept with examples
+🎯 List important topics for your subjects
+📊 Give advice based on your actual performance data
+
+Try one of the quick buttons above or type your question below!</p>
+    </div>
+  </div>
+</div>
+
+<div class="chat-input-bar">
+  <input type="text" id="chatInput" class="chat-input"
+         placeholder="Ask me anything — math, code, study help..." />
+  <button class="send-btn" id="sendBtn">
+    <i class="fa-solid fa-paper-plane"></i>
+  </button>
+</div>
+
+<script>
+var chatHistory = [];
+
+// Send button
+document.getElementById('sendBtn').addEventListener('click', function() {
+  sendMessage();
+});
+
+// Enter key
+document.getElementById('chatInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Suggestion pills
+document.querySelectorAll('.pill').forEach(function(pill) {
+  pill.addEventListener('click', function() {
+    document.getElementById('chatInput').value = this.getAttribute('data-msg');
+    document.getElementById('suggestionPills').style.display = 'none';
+    sendMessage();
+  });
+});
+
+// Clear chat
+document.getElementById('clearBtn').addEventListener('click', function() {
+  chatHistory = [];
+  document.getElementById('chatContainer').innerHTML =
+    '<div class="chat-msg assistant">' +
+    '<div class="msg-avatar"><img src="/static/images/logo.jpeg" alt="AI" class="avatar-chat-eagle" /></div>' +
+    '<div class="msg-bubble"><strong>Falconix AI Mentor</strong><p>Chat cleared! Ready to help. Ask me anything!</p></div>' +
+    '</div>';
+  document.getElementById('suggestionPills').style.display = '';
+});
+
+async function sendMessage() {
+  var input   = document.getElementById('chatInput');
+  var message = input.value.trim();
+  if (!message) return;
+
+  input.value = '';
+  document.getElementById('suggestionPills').style.display = 'none';
+
+  appendMessage('user', message);
+
+  var typingId = 'typing_' + Date.now();
+  appendTyping(typingId);
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    var res = await fetch('/api/mentor/chat', {
+      method : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body   : JSON.stringify({ message: message, history: chatHistory })
+    });
+
+    removeTyping(typingId);
+
+    if (res.status === 401) { window.location.href = '/'; return; }
+
+    var data = await res.json();
+
+    if (data.success) {
+      appendMessage('assistant', data.response);
+      chatHistory.push({ role: 'user',      content: message });
+      chatHistory.push({ role: 'assistant', content: data.response });
+      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+    } else {
+      appendMessage('assistant', 'Sorry, I had trouble responding. Please try again.');
+    }
+  } catch(e) {
+    removeTyping(typingId);
+    appendMessage('assistant', 'Connection error. Please check your connection and try again.');
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+  input.focus();
+}
+
+function formatResponse(content) {
+  // Convert code blocks ```lang ... ``` to <pre><code>
+  content = content.replace(/```(\w*)\n?([\s\S]*?)```/g, function(match, lang, code) {
+    var langLabel = lang ? '<span style="font-size:.7rem;color:var(--blue-bright);display:block;margin-bottom:.3rem">' + lang.toUpperCase() + '</span>' : '';
+    return '<pre>' + langLabel + escapeHtml(code.trim()) + '</pre>';
+  });
+
+  // Convert **bold** text
+  content = content.replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--text-primary)">$1</strong>');
+
+  // Convert newlines to <br> outside pre tags
+  content = content.replace(/\n/g, '<br>');
+
+  return content;
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function appendMessage(role, content) {
+  var container = document.getElementById('chatContainer');
+  var div       = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+
+  var avatarHTML = role === 'assistant'
+    ? '<div class="msg-avatar"><img src="/static/images/logo.jpeg" alt="AI" class="avatar-chat-eagle" /></div>'
+    : '<div class="msg-avatar user-av"><i class="fa-solid fa-user"></i></div>';
+
+  var nameHTML    = role === 'assistant' ? '<strong>Falconix AI Mentor</strong>' : '';
+  var formatted   = formatResponse(content);
+
+  div.innerHTML = avatarHTML +
+    '<div class="msg-bubble">' + nameHTML + '<p>' + formatted + '</p></div>';
+
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function appendTyping(id) {
+  var container = document.getElementById('chatContainer');
+  var div       = document.createElement('div');
+  div.id        = id;
+  div.className = 'chat-msg assistant';
+  div.innerHTML =
+    '<div class="msg-avatar"><img src="/static/images/logo.jpeg" alt="AI" class="avatar-chat-eagle" /></div>' +
+    '<div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping(id) {
+  var el = document.getElementById(id);
+  if (el) el.remove();
+}
+</script>
+{% endblock %}

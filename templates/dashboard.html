@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Falconix{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub" id="greetMsg">Good day, {{ user_name }}! Here's your study overview.</p>
+  </div>
+  <button class="btn-primary" onclick="openSubjectModal()">
+    <i class="fa-solid fa-plus"></i> Add Subject
+  </button>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon blue"><i class="fa-solid fa-crosshairs"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="focusScore">—</div><div class="kpi-label">Focus Score</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon silver"><i class="fa-solid fa-chart-bar"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="avgPerf">—</div><div class="kpi-label">Avg. Performance</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon teal"><i class="fa-solid fa-clock"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="totalHours">—</div><div class="kpi-label">Study Hours</div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="kpi-body"><div class="kpi-value" id="weakCount">—</div><div class="kpi-label">Weak Subjects</div></div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <div class="card-header">
+      <h3>Subject Performance</h3>
+      <span class="badge" id="subjectCount">0 subjects</span>
+    </div>
+    <div id="subjectList">
+      <div class="empty-state">
+        <i class="fa-solid fa-book-open"></i>
+        <p>No subjects yet. Click <strong>Add Subject</strong> to get started.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Weak Subjects</h3></div>
+    <div id="weakList">
+      <div class="empty-state">
+        <i class="fa-solid fa-star text-blue"></i>
+        <p>Add subjects to see recommendations.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card timer-card">
+    <div class="card-header">
+      <h3>Study Timer</h3>
+      <select id="timerSubject" class="form-input-sm">
+        <option value="">Select subject...</option>
+      </select>
+    </div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-controls">
+      <button class="btn-timer green"  id="timerStartBtn" onclick="startTimer()">
+        <i class="fa-solid fa-play"></i> Start
+      </button>
+      <button class="btn-timer yellow" id="timerPauseBtn" onclick="pauseTimer()" style="display:none">
+        <i class="fa-solid fa-pause"></i> Pause
+      </button>
+      <button class="btn-timer red"    id="timerStopBtn"  onclick="stopTimer()"  style="display:none">
+        <i class="fa-solid fa-stop"></i> Log
+      </button>
+      <button class="btn-timer grey" onclick="resetTimer()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+    </div>
+    <div class="pomodoro-hint">25 min study → 5 min break (Pomodoro)</div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Today's Focus Plan</h3>
+      <a href="/schedule" class="link-small">Full schedule →</a>
+    </div>
+    <div id="todayFocus">
+      <div class="empty-state"><p>Generate a schedule to see your focus plan.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subject Modal -->
+<div class="modal-overlay" id="subjectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Subject</h3>
+      <button class="modal-close" onclick="closeSubjectModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label>Subject Name</label>
+      <input type="text" id="subjectName" class="form-input" placeholder="e.g. Data Structures" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your Marks</label>
+        <input type="number" id="subjectMarks" class="form-input" placeholder="e.g. 72" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Total Marks</label>
+        <input type="number" id="subjectTotal" class="form-input" value="100" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Credits</label>
+        <input type="number" id="subjectCredits" class="form-input" value="3" min="1" max="6" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeSubjectModal()">Cancel</button>
+      <button class="btn-primary" onclick="addSubject()">
+        <i class="fa-solid fa-plus"></i> Add
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
